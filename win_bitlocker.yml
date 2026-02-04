@@ -1,0 +1,43 @@
+# Security Configuration Assessment
+# CIS Checks for Windows 10 Enterprise
+# Copyright (C) 2015, Wazuh Inc.
+#
+# This program is free software; you can redistribute it
+# and/or modify it under the terms of the GNU General Public
+# License (version 2) as published by the FSF - Free Software
+# Foundation
+#
+# Based on:
+# CIS Microsoft Windows 10 Enterprise (Release 1903) Benchmark v1.12.0 - 02-15-2022
+
+policy:
+  id: "win_bitlocker"
+  file: "win_bitlocker.yml"
+  name: "Windows system drive encryption check"
+  description: "This policy checks if Windows system drive encrypted"
+  references:
+    - https://learn.microsoft.com/ru-ru/windows/security/information-protection/bitlocker/bitlocker-overview
+    - https://learn.microsoft.com/ru-ru/windows/security/information-protection/bitlocker/bitlocker-use-bitlocker-drive-encryption-tools-to-manage-bitlocker#bitlocker-cmdlets-for-windows-powershell
+
+requirements:
+  title: "Checks that the Windows supports system drive encryption"
+  description: "Test will be skipped if Windows does not support system drive encryption"
+  condition: any
+  rules:
+    - 'r:HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion -> ProductName -> r:Pro'
+    - 'r:HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion -> ProductName -> r:Enterprise'
+    - 'r:HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion -> ProductName -> r:Профессиональная'
+    - 'r:HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion -> ProductName -> r:Корпоративная'
+
+checks:
+  # 1.1 System drive encryption
+  - id: 150001
+    title: "Ensure Windows system disk is encrypted."
+    description: "Checks if system drive ecnrypted with the Bitlocker"
+    rationale: "Encrypted system drive protects data against drive loss or theft."
+    remediation: "Check if you OS version supports Bitlocker drive encryption. Encrypt your system drive if possible."
+    compliance:
+      - cis_csc: ["3.6"]
+    condition: all
+    rules:
+      - 'c:powershell Get-BitLockerVolume -> r:^OperatingSystem && r:Encrypted'
